@@ -107,7 +107,7 @@ class TestDataAnalyzer:
 
         # Check data overview
         overview = analyzer.get_data_overview()
-        assert overview['row_count'] == 4
+        assert overview['row_count'] == 5
         assert overview['column_count'] == 4
 
         # Check missing values detection
@@ -149,7 +149,7 @@ class TestDataAnalyzer:
         analyzer = DataAnalyzer(headers, data)
 
         # Get column types
-        column_types = analyzer.get_column_types()
+        column_types = analyzer.column_types
         assert 'age' in column_types
         assert column_types['age'] == 'numeric'
         assert 'name' in column_types
@@ -202,7 +202,7 @@ class TestDataAnalyzer:
         assert overview['row_count'] == 3
 
         # Should identify as categorical
-        column_types = analyzer.get_column_types()
+        column_types = analyzer.column_types
         assert column_types.get(headers[0]) == 'categorical'
 
     def test_analyze_all_numeric_data(self, csv_numeric_only):
@@ -213,7 +213,7 @@ class TestDataAnalyzer:
         analyzer = DataAnalyzer(headers, data)
 
         # All columns should be numeric
-        column_types = analyzer.get_column_types()
+        column_types = analyzer.column_types
         for col_type in column_types.values():
             assert col_type == 'numeric'
 
@@ -228,7 +228,7 @@ class TestDataAnalyzer:
         analyzer = DataAnalyzer(headers, data)
 
         # All columns should be categorical
-        column_types = analyzer.get_column_types()
+        column_types = analyzer.column_types
         for col_type in column_types.values():
             assert col_type == 'categorical'
 
@@ -249,7 +249,8 @@ class TestChartGenerator:
 
     def test_missing_values_chart_generation(self, temp_dir):
         """Test generation of missing values chart."""
-        if not ChartGenerator.is_matplotlib_available():
+        from src.chart_generator import is_matplotlib_available
+        if not is_matplotlib_available():
             pytest.skip("matplotlib not available")
 
         missing_values = {

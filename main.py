@@ -165,9 +165,8 @@ def main() -> int:
                             missing_values=missing_values,
                             title="Missing Values by Column"
                         )
-                        # Convert to relative path from output directory
-                        chart_rel_path = str(Path(chart_path).relative_to(output_path.parent))
-                        chart_paths.append(chart_rel_path)
+                        # Use absolute path for chart
+                        chart_paths.append(chart_path)
                         print_verbose(f"Chart saved: {chart_path}", args.verbose)
                     else:
                         print_verbose("No missing values to chart", args.verbose)
@@ -193,8 +192,7 @@ def main() -> int:
                                 values=values,
                                 title=f"Distribution of {first_numeric_col}"
                             )
-                            chart_rel_path = str(Path(chart_path).relative_to(output_path.parent))
-                            chart_paths.append(chart_rel_path)
+                            chart_paths.append(chart_path)
                             print_verbose(f"Chart saved: {chart_path}", args.verbose)
 
                     # Optionally generate one categorical bar chart (first categorical column)
@@ -215,8 +213,7 @@ def main() -> int:
                                 title=f"Frequency Distribution of {first_cat_col}",
                                 top_n=min(len(categories), args.top_n)
                             )
-                            chart_rel_path = str(Path(chart_path).relative_to(output_path.parent))
-                            chart_paths.append(chart_rel_path)
+                            chart_paths.append(chart_path)
                             print_verbose(f"Chart saved: {chart_path}", args.verbose)
 
                 except ChartGenerationError as e:

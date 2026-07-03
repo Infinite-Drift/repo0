@@ -135,32 +135,42 @@ class CSVReader:
                     raise EmptyFileError(f"File is empty: {filepath.absolute()}")
                 f.seek(0)  # Reset to beginning
 
-                # Read CSV
-                reader = csv.DictReader(f)
+                # Read CSV - use regular reader first to handle duplicate headers
+                csv_reader = csv.reader(f)
 
-                # Validate headers
-                if not reader.fieldnames:
-                    raise CSVFormatError("CSV file has no headers")
+                # Read header row
+                try:
+                    raw_headers = next(csv_reader)
+                except StopIteration:
+                    raise EmptyFileError(f"File is empty: {filepath.absolute()}")
 
-                self.headers = list(reader.fieldnames)
-
-                # Validate that all headers are non-empty
-                for header in self.headers:
+                # Handle duplicate headers by adding suffixes
+                self.headers = []
+                header_counts = {}
+                for header in raw_headers:
+                    # Validate header is non-empty
                     if not header or not header.strip():
                         raise CSVFormatError("CSV file contains empty header names")
 
+                    # Handle duplicates
+                    if header in header_counts:
+                        header_counts[header] += 1
+                        unique_header = f"{header}_{header_counts[header]}"
+                    else:
+                        header_counts[header] = 0
+                        unique_header = header
+                    self.headers.append(unique_header)
+
                 # Read data rows
                 self.data = []
-                for row_num, row in enumerate(reader, start=2):  # start=2 because row 1 is header
-                    self.data.append(row)
-
-                # Validate that data has consistent columns
-                expected_cols = len(self.headers)
-                for idx, row in enumerate(self.data):
-                    if len(row) != expected_cols:
+                for row in csv_reader:
+                    if len(row) != len(self.headers):
                         raise CSVFormatError(
-                            f"Row {idx + 2} has {len(row)} columns, expected {expected_cols}"
+                            f"Row {len(self.data) + 2} has {len(row)} columns, expected {len(self.headers)}"
                         )
+                    # Create dictionary with (potentially renamed) headers
+                    row_dict = dict(zip(self.headers, row))
+                    self.data.append(row_dict)
 
                 return self.headers, self.data
 
