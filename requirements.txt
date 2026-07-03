@@ -1,0 +1,7 @@
+# Core dependencies
+# matplotlib is optional but recommended for chart generation
+matplotlib>=3.5.0
+
+# Testing dependencies
+pytest>=7.0.0
+pytest-cov>=4.0.0
