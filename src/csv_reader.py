@@ -10,32 +10,7 @@ import os
 from pathlib import Path
 from typing import Dict, List, Optional, Tuple
 
-# Custom exceptions for CSV reading errors
-
-
-class CSVError(Exception):
-    """Base exception for CSV-related errors."""
-    pass
-
-
-class FileNotFoundError(CSVError):
-    """Raised when the specified CSV file does not exist."""
-    pass
-
-
-class EmptyFileError(CSVError):
-    """Raised when the CSV file is empty."""
-    pass
-
-
-class CSVFormatError(CSVError):
-    """Raised when the CSV file has invalid format."""
-    pass
-
-
-class EncodingError(CSVError):
-    """Raised when the file encoding cannot be determined or read."""
-    pass
+from src.exceptions import CSVError, FileNotFoundError, EmptyFileError, CSVFormatError, EncodingError
 
 
 class CSVReader:

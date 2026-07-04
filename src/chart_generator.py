@@ -16,10 +16,7 @@ try:
 except ImportError:
     MATPLOTLIB_AVAILABLE = False
 
-
-class ChartGenerationError(Exception):
-    """Raised when chart generation fails."""
-    pass
+from src.exceptions import ChartGenerationError
 
 
 class ChartGenerator:
